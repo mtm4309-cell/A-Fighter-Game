@@ -50,7 +50,7 @@ game_pause = pygame.mixer.Sound("Sound Effects/game_pause.mp3")
 click_button_sound = pygame.mixer.Sound("Sound Effects/button_click.mp3")
 win_level = pygame.mixer.Sound("Sound Effects/win_level.mp3")
 new_level = pygame.mixer.Sound("Sound Effects/new_level.mp3")
-
+null = pygame.mixer.Sound("Sound Effects/null.mp3")
 # -------- END OF ASSETS ------ #
 
 pygame.display.set_icon(game_icon) #Removes the ugly snake on the window (finally)
@@ -168,7 +168,11 @@ def load_into_new_level(screen_width, screen_height):
 
     return True
 
-
+def shop(screen_width, screen_height):
+    pygame.display.set_caption("Shop") 
+    background = pygame.transform.scale(arena, (screen_width, screen_height))
+    overlay = pygame.Surface((screen_width, screen_height), pygame.SRCALPHA)
+    overlay.fill((0, 0, 0, 180))
 
 def play(play_width,play_height): # This subroutine is where the actual game will occur
     playing = True
@@ -176,7 +180,7 @@ def play(play_width,play_height): # This subroutine is where the actual game wil
     arena_bigger = pygame.transform.scale(arena, (WIDTH,HEIGHT))
     WIN.blit(arena_bigger, (0,0))
     pygame.display.flip()
-    me = Player(100, 5 + level - 1, 1 + level - 1, WIN)
+    me = Player(100, 5 + level - 1, 1 + level - 1,0, WIN)
 
     enemy_1 = Enemy(100,100,7,5,WIN)
     droppable = Droppable(WIN, me)
@@ -198,7 +202,7 @@ def play(play_width,play_height): # This subroutine is where the actual game wil
             if not load_into_new_level(play_width, play_height):
                 playing = False
                 continue
-            me = Player(100, 5 + level - 1, 1 + level - 1, WIN)
+            me = Player(100, 5 + level - 1, 1 + level - 1,me.exp, WIN)
             droppable = Droppable(WIN, me)
             enemy_1 = Enemy(100, 100, 7 + level - 1, 5 + level - 1, WIN)
             

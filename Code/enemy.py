@@ -118,7 +118,7 @@ class Enemy():
     def get_status(self,player):
         self.player = player
         distance,direction,horizontal_pos = self.get_player_distance_directions(player)
-        if self.enemy_health > 0:  
+        if self.enemy_health >= 0: # Enemy health is greater than or equal to zero, with which the rest of movement is to be played except death.
             if self.has_been_hit:
                 self.is_scythe_attacking = False
                 self.scythe_in_flight = False

@@ -2,16 +2,17 @@ import pygame , time
 from support import import_folder, load_image, load_sound
 import droppable
 class Player(pygame.sprite.Sprite):
-    def __init__(self, health, speed, level, screen):
+    def __init__(self, health, speed, level, exp,screen):
     
     # --- START OF STATS --- #  
         self.health = health
         self.speed = speed
         self.level = level
-        
+        self.exp = exp
     # --- END OF STATS --- #
         global health_being_updated
         self.health_being_updated = 100 # --> This variable changes based on the collisions it experiences against the enemy, it is less than 100 to see a change in health bar
+        self.exp_to_be_gained = 0
 
     # --- ASSETS --- #  [Loading assets handled by support.py to ensure that the game loads faster and more efficiently]
         
@@ -41,7 +42,11 @@ class Player(pygame.sprite.Sprite):
         self.sword_button_selected = pygame.transform.scale(load_image("UI related/BUTTONS/sword_button_selected.png"), (100,100))
         self.sword_strike = load_sound("Sound Effects/sword_strike.mp3")
 
+
+        self.null = load_sound("Sound Effects/null.mp3")
+
         self.level_font = pygame.font.Font("UI related/FONTS/rainyhearts.ttf",54)
+        self.level_font_2 = pygame.font.Font("UI related/FONTS/Retro Gaming.ttf",28)
         self.level_box_rect = None
         self.hurt_text = None
 
@@ -94,9 +99,9 @@ class Player(pygame.sprite.Sprite):
         self.is_player_damaged = False
         
         # -- Attack related variables -- #
-        self.blue_blast_attributes = {"Damage": 10, "Speed": 15, "Cooldown": 2500, 'Distance_by_which_enemy_goes_back': 55, 'Multiplier_for_enemy_knockback': 0.25}
-        self.purple_blast_attributes = {"Damage": 15, "Speed": 25, "Cooldown": 4000, 'Distance_by_which_enemy_goes_back': 70, 'Multiplier_for_enemy_knockback': 0.45}
-        self.sword_attributes = {"Damage": 6, 'Distance_by_which_enemy_goes_back':40, 'Multiplier_for_enemy_knockback': 0.20}
+        self.blue_blast_attributes = {"Damage": 10, "Speed": 15, "Cooldown": 2500, 'Distance_by_which_enemy_goes_back': 55, 'Multiplier_for_enemy_knockback': 0.25, 'exp_to_be_given': 22}
+        self.purple_blast_attributes = {"Damage": 15, "Speed": 25, "Cooldown": 4000, 'Distance_by_which_enemy_goes_back': 70, 'Multiplier_for_enemy_knockback': 0.45, 'exp_to_be_given': 34}
+        self.sword_attributes = {"Damage": 6, 'Distance_by_which_enemy_goes_back':40, 'Multiplier_for_enemy_knockback': 0.20, 'exp_to_be_given': 15}
         
         self.is_player_blast_attacking = False
         self.is_blue_blast_selected = False #--- > Will Later help us to see which blast attack the player selects, and then playing its respective animation and sound effect.
@@ -517,6 +522,7 @@ class Player(pygame.sprite.Sprite):
                 blast_attributes = getattr(self, f"{self.blast_type}_attributes") # --> Helps us in accessing the characteristics of each blast
                 self.blast_velocity = blast_attributes["Speed"]
                 self.blast_cooldown = blast_attributes["Cooldown"]
+                self.exp_to_be_gained = blast_attributes["exp_to_be_given"]
                 
                 if self.blast_type == 'blue_blast':
                     pygame.mixer.Channel(1).play(self.blue_blast)
@@ -524,14 +530,15 @@ class Player(pygame.sprite.Sprite):
                 else:
                     pygame.mixer.Channel(2).play(self.purple_blast)
             else:
-                self.blast_status_text = self.level_font.render("Blast is on cooldown!", False, "red")
-                self.screen.blit(self.blast_status_text, ((self.MAX_WIDTH/2.5),(self.MAX_HEIGHT/3.5)))
+                self.null.play()
+                #self.blast_status_text = self.level_font.render("Blast is on cooldown!", False, "red")
+                #self.screen.blit(self.blast_status_text, ((self.MAX_WIDTH/2.5),(self.MAX_HEIGHT/3.5)))
 
         if self.last_blast_time > 0 and self.blast_cooldown > 0:
             cooldown_remaining = max(0, (self.blast_cooldown - (current_time - self.last_blast_time)) / 1000) # Getting the remaining cooldown time in seconds
             if cooldown_remaining > 0: # Essentially, for how long the cooldown remains.
                 cooldown_text = self.level_font.render(f"Cooldown: {cooldown_remaining:.1f}s", False, "red") # The time remaining is rounded up to 1 dp to avoid cluttering the screen with long decimal numbers.
-                self.screen.blit(cooldown_text, ((self.MAX_WIDTH/2.5),(self.MAX_HEIGHT/3.0))) # Place chosen via trial and error
+                self.screen.blit(cooldown_text, ((self.MAX_WIDTH/2.5),(self.MAX_HEIGHT/4.5))) # Place chosen via trial and error
         
         
         if self.is_blast_released:
@@ -564,6 +571,7 @@ class Player(pygame.sprite.Sprite):
         if not blast_rect.collidepoint(enemy.hitbox.center): # Making point of collision more specific
             return False # This is fed into the enemy_get_hurt_by_blast function to ensure that the enemy only takes damage when the blast collides with it.
 
+        self.exp += self.exp_to_be_gained
         self.is_blast_released = False
         self.explosion_of_blast(enemy) # This is what leads to the explosion animation being played
         return True
@@ -613,6 +621,7 @@ class Player(pygame.sprite.Sprite):
             self.explosion_frame_index = 0 # --> Helpful for the next time the animation is played as it will start from the beginning.
 
     def sword_attack(self,enemy): 
+        self.exp_to_be_gained = self.sword_attributes["exp_to_be_given"]
         keys = pygame.key.get_pressed()
 
         sword_key_down = keys[pygame.K_z]
@@ -632,10 +641,15 @@ class Player(pygame.sprite.Sprite):
                 and self.status.split('_')[0] != enemy.status.split('_')[0]):
 
             self.sword_hit_registered = True # So now damage will be given to the enemy.
-        
+            self.exp += self.exp_to_be_gained
             return True
         # The return statements will be directed towards the enemy subroutine 'enemy_hurt_by_sword()'
         return False
+
+
+    def display_of_exp(self):
+        exp_text = self.level_font_2.render(f"Player Exp : {self.exp}", False, "blue") # The time remaining is rounded up to 1 dp to avoid cluttering the screen with long decimal numbers.
+        self.screen.blit(exp_text, ((self.MAX_WIDTH/2.35),(self.MAX_HEIGHT/30)))
 
     def apply_slip(self,strength = 30 ,duration_ms = 4500): # This function will occur based upon if conditions are met in droppable.py
         direction = self.direction.x
@@ -665,6 +679,7 @@ class Player(pygame.sprite.Sprite):
         self.animate()
         self.player_health()
         self.play_death()
+        self.display_of_exp()
         if 'heal' not in self.status:
             self.blast_animation_and_sound_effects()
         self.animation_of_explosion()
