@@ -65,8 +65,19 @@ def loading_screen():
     
     after_fullscreen.fadeout(1000) #Stops all audio played previously
     
-    loading_message = ["..." , "...", "..."] 
-    random_message = random.choice(loading_message) #Gives user a message to read as they wait for the game to load
+
+
+    loading_messages = [
+    "Destroy the enemy before you're destroyed.",
+    "The shop doesn't appear every time.",
+    "Keep an eye out for the shop.",
+    "Beware of the banana peel.",
+    "Keep your eyes open.",
+    "No pressure. Just don't lose.",
+    "Everything is under control. Hopefully."
+    ]
+
+    random_message = random.choice(loading_messages) #Gives user a message to read as they wait for the game to load
 
     asset_paths = game_asset_paths()  # --> Uses the function from support.py to get all the game asset paths (images and sounds) that need to be loaded.
     total_assets = len(asset_paths)  # --> Total number of assets to be loaded, used to calculate the loading progress.
@@ -78,7 +89,8 @@ def loading_screen():
         loading_bar_full = pygame.draw.rect(WIN,"white", (WIDTH*0.36,HEIGHT * 0.525,400 * progress,10)) #This is what fills up the loading bar
 
         loading_message_display = first_font.render(f"Tip : {random_message}", True, "white") #Outputs a tip for the player (how generous)
-        WIN.blit(loading_message_display, ((WIDTH*0.42),(HEIGHT * 0.45))) #Actual display of the message
+        loading_message_rect = loading_message_display.get_rect(center=(WIDTH * 0.36 + 200, HEIGHT * 0.45))
+        WIN.blit(loading_message_display, loading_message_rect) #Actual display of the message
         
         loading_percentage = round(progress * 100, 1)
         loading_percentage_message = first_font.render(F"Loading : {loading_percentage}%", True, "white")
