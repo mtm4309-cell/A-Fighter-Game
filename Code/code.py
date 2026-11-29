@@ -9,6 +9,7 @@ pygame.init() # Initialising Pygame
 
 HEIGHT = 680
 WIDTH = 800
+HEALTH_INCREASE_PER_LEVEL = 10
 # Two variables above helps in setting up the basic window
 
 WIN = pygame.display.set_mode((WIDTH,HEIGHT),pygame.RESIZABLE) #Setting up the basic window for the game
@@ -35,7 +36,7 @@ background_after_fullscreen = pygame.image.load("UI related/BACKGROUNDS/maybe_ma
 after_fullscreen = pygame.mixer.Sound("Sound Effects/after_fullscreen.mp3")
 
 arena = load_image("UI related/BACKGROUNDS/arena.png") # --> Uses the load_image function from support.py as it is a game asset, rather than a menu asset.
-
+shop_background = load_image("UI related/BACKGROUNDS/shop.png")
 game_paused_image = pygame.transform.scale(pygame.image.load("UI related/BACKGROUNDS/game_paused.png"),(420,330))
 resume_button_image = pygame.transform.scale(pygame.image.load("UI related/BUTTONS/resume_button.png"), (350,250))
 
@@ -51,6 +52,7 @@ click_button_sound = pygame.mixer.Sound("Sound Effects/button_click.mp3")
 win_level = pygame.mixer.Sound("Sound Effects/win_level.mp3")
 new_level = pygame.mixer.Sound("Sound Effects/new_level.mp3")
 null = pygame.mixer.Sound("Sound Effects/null.mp3")
+success = pygame.mixer.Sound("Sound Effects/success.mp3")
 # -------- END OF ASSETS ------ #
 
 pygame.display.set_icon(game_icon) #Removes the ugly snake on the window (finally)
@@ -168,11 +170,127 @@ def load_into_new_level(screen_width, screen_height):
 
     return True
 
-def shop(screen_width, screen_height):
-    pygame.display.set_caption("Shop") 
-    background = pygame.transform.scale(arena, (screen_width, screen_height))
-    overlay = pygame.Surface((screen_width, screen_height), pygame.SRCALPHA)
-    overlay.fill((0, 0, 0, 180))
+def shop(player):
+    pygame.display.set_caption("Shop")
+    screen_width, screen_height = WIN.get_size()
+    background_scale = min(screen_width / shop_background.get_width(), screen_height / shop_background.get_height(),)
+    # To get the ratio by how much our background is being stretched by to the aspect ratio of the player's screen.
+    
+    # New size of the background after being stretched
+    background_size = (max(1, round(shop_background.get_width() * background_scale)),max(1, round(shop_background.get_height() * background_scale)),)
+    background_rect = pygame.Rect(0, 0, *background_size)
+    background_rect.center = (screen_width // 2, screen_height // 2)
+    background = pygame.transform.scale(shop_background, background_size)
+    
+    value_boxes = [ # All the diffirent info to be displayed
+        (pygame.Rect(99, 318, 130, 39), lambda: str(player.exp), "white", 24),
+        (pygame.Rect(535, 252, 111, 43), lambda: f"{round(player.health_being_updated)}/{player.health}", "white", 20),
+        (pygame.Rect(530, 307, 119, 40), lambda: f"{player.base_speed:g}", "black", 22),
+        (pygame.Rect(529, 353, 119, 30), lambda: str(player.sword_attributes["Damage"]), "black", 20),
+        (pygame.Rect(719, 286, 177, 29), lambda: str(player.blue_blast_attributes["Damage"]), "black", 20),
+        (pygame.Rect(710, 350, 180, 29), lambda: str(player.purple_blast_attributes["Damage"]), "black", 20),
+        (pygame.Rect(190, 525, 53, 43), lambda: str(player.health_exp), "white", 22),
+        (pygame.Rect(887, 620, 41, 49), lambda: str(player.blue_blast_attributes["exp_for_upgrade"]), "white", 22),
+        (pygame.Rect(208, 742, 58, 47), lambda: str(player.speed_exp), "white", 22),
+        (pygame.Rect(496, 639, 49, 47), lambda: str(player.purple_blast_attributes["exp_for_upgrade"]), "white", 22),
+        (pygame.Rect(821, 517, 49, 43), lambda: str(player.sword_attributes["exp_for_upgrade"]), "white", 22),]
+
+    def draw_value(canvas, box, text, color, preferred_size): # Drawing relevant info onto the shop
+        # Start at the preferred size, then shrink it when necessary to fit its display box.
+        font_size = preferred_size
+        font = pygame.font.Font("UI related/FONTS/Retro Gaming.ttf", font_size)
+        while font_size > 8 and (font.size(text)[0] > box.width or font.get_linesize() > box.height): # [Needed help from Copilot]
+            font_size -= 1
+            font = pygame.font.Font("UI related/FONTS/Retro Gaming.ttf", font_size)
+
+        # Render the value and center it within the associated shop information box.
+        value = font.render(text, False, color)
+        canvas.blit(value, value.get_rect(center=box.center))
+
+    while True:
+        shop_canvas = shop_background.copy()
+        for box, get_value, color, preferred_size in value_boxes: # Using all relevant info to display onto the screen
+            draw_value(shop_canvas, box, get_value(), color, preferred_size)
+
+        WIN.fill(shop_background.get_at((0, 0)))
+        WIN.blit(pygame.transform.scale(shop_canvas, background_size), background_rect) # Drawing the shop
+
+        # The loop in which the skills upgrade is going to happen.
+
+        for event in pygame.event.get():
+            if event.type == pygame.QUIT:
+                global running
+                running = False
+                return False
+
+            if event.type != pygame.KEYDOWN:
+                continue
+
+            if event.key in (pygame.K_RETURN, pygame.K_KP_ENTER):
+                return True
+
+
+            # If an upgrade does occur, a sound effect is played with the relevant stats being changed alongisde changes in prices as well. 
+            # If there isn't enough exp, a sound effect is used to show that the relevant stat cannot be upgraded
+
+            if event.key == pygame.K_h:
+                if player.exp >= player.health_exp:
+                    success.play()
+                    player.exp -= player.health_exp
+                    player.health += player.health_upgrade_amount
+                    player.health_being_updated += player.health_upgrade_amount
+                    player.health_exp += 30
+                    player.health_upgrade_amount += 25
+                else:
+                    null.play()
+            elif event.key == pygame.K_b:
+                blue_blast = player.blue_blast_attributes
+                if player.exp >= blue_blast["exp_for_upgrade"]:
+                    success.play()
+
+                    player.exp -= blue_blast["exp_for_upgrade"]
+                    blue_blast["Damage"] += blue_blast["upgrade_amount"]
+                    blue_blast["exp_for_upgrade"] += 35
+                    blue_blast["upgrade_amount"] += 2
+                else:
+                    null.play()
+            elif event.key == pygame.K_s:
+                if player.exp >= player.speed_exp:
+                    success.play()
+
+                    player.exp -= player.speed_exp
+                    player.base_speed += player.speed_upgrade_amount
+                    player.speed = player.base_speed
+                    player.sprint_speed = player.base_speed * 2
+                    player.speed_exp += 40
+                    player.speed_upgrade_amount += 0.5
+                else:
+                    null.play()
+            elif event.key == pygame.K_p:
+                purple_blast = player.purple_blast_attributes
+                if player.exp >= purple_blast["exp_for_upgrade"]:
+                    success.play()
+
+                    player.exp -= purple_blast["exp_for_upgrade"]
+                    purple_blast["Damage"] += purple_blast["upgrade_amount"]
+                    purple_blast["exp_for_upgrade"] += 45
+                    purple_blast["upgrade_amount"] += 2
+                else:
+                    null.play()
+            elif event.key == pygame.K_g:
+                sword = player.sword_attributes
+                if player.exp >= sword["exp_for_upgrade"]:
+                    success.play()
+                    
+                    player.exp -= sword["exp_for_upgrade"]
+                    sword["Damage"] += sword["upgrade_amount"]
+                    sword["exp_for_upgrade"] += 50
+                    sword["upgrade_amount"] += 2
+                else:
+                    null.play()
+
+        pygame.display.flip()
+        clock.tick(60)
 
 def play(play_width,play_height): # This subroutine is where the actual game will occur
     playing = True
@@ -202,7 +320,35 @@ def play(play_width,play_height): # This subroutine is where the actual game wil
             if not load_into_new_level(play_width, play_height):
                 playing = False
                 continue
-            me = Player(100, 5 + level - 1, 1 + level - 1,me.exp, WIN)
+
+            if random.random() < 0.5 and not shop(me):
+                playing = False
+                continue
+
+            # All Relevant player variables to be updated
+            player_health = me.health + HEALTH_INCREASE_PER_LEVEL
+            current_health = me.health_being_updated
+            player_speed = me.base_speed + 1
+            player_exp = me.exp
+            health_exp = me.health_exp
+            health_upgrade_amount = me.health_upgrade_amount
+            speed_exp = me.speed_exp
+            speed_upgrade_amount = me.speed_upgrade_amount
+            blue_blast_attributes = me.blue_blast_attributes.copy()
+            purple_blast_attributes = me.purple_blast_attributes.copy()
+            sword_attributes = me.sword_attributes.copy()
+            
+            me = Player(player_health, player_speed, level, player_exp, WIN)
+            
+            me.health_exp = health_exp
+            me.health_upgrade_amount = health_upgrade_amount
+            me.speed_exp = speed_exp
+            me.speed_upgrade_amount = speed_upgrade_amount
+            me.blue_blast_attributes = blue_blast_attributes
+            me.purple_blast_attributes = purple_blast_attributes
+            me.sword_attributes = sword_attributes
+            me.health_being_updated = current_health
+
             droppable = Droppable(WIN, me)
             enemy_1 = Enemy(100, 100, 7 + level - 1, 5 + level - 1, WIN)
             

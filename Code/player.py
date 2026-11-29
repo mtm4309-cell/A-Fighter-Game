@@ -7,13 +7,17 @@ class Player(pygame.sprite.Sprite):
     # --- START OF STATS --- #  
         self.health = health
         self.speed = speed
+        self.base_speed = speed
         self.level = level
         self.exp = exp
     # --- END OF STATS --- #
         global health_being_updated
         self.health_being_updated = 100 # --> This variable changes based on the collisions it experiences against the enemy, it is less than 100 to see a change in health bar
         self.exp_to_be_gained = 0
-
+        self.health_exp = 30
+        self.health_upgrade_amount = 25
+        self.speed_exp = 40
+        self.speed_upgrade_amount = 0.5
     # --- ASSETS --- #  [Loading assets handled by support.py to ensure that the game loads faster and more efficiently]
         
         original_image = load_image("Sprites/player_sprite/east_idle/east.png")
@@ -92,16 +96,16 @@ class Player(pygame.sprite.Sprite):
 
         self.press_r = False
         self.is_sprinting = False
-        self.sprint_speed = self.speed * 2
+        self.sprint_speed = self.base_speed * 2
 
         self.has_player_collected_health_orb = False
         self.has_player_slipped_on_banana_peel = False
         self.is_player_damaged = False
         
         # -- Attack related variables -- #
-        self.blue_blast_attributes = {"Damage": 10, "Speed": 15, "Cooldown": 2500, 'Distance_by_which_enemy_goes_back': 55, 'Multiplier_for_enemy_knockback': 0.25, 'exp_to_be_given': 22}
-        self.purple_blast_attributes = {"Damage": 15, "Speed": 25, "Cooldown": 4000, 'Distance_by_which_enemy_goes_back': 70, 'Multiplier_for_enemy_knockback': 0.45, 'exp_to_be_given': 34}
-        self.sword_attributes = {"Damage": 6, 'Distance_by_which_enemy_goes_back':40, 'Multiplier_for_enemy_knockback': 0.20, 'exp_to_be_given': 15}
+        self.blue_blast_attributes = {"Damage": 10, "Speed": 15, "Cooldown": 2500, 'Distance_by_which_enemy_goes_back': 55, 'Multiplier_for_enemy_knockback': 0.25, 'exp_to_be_given': 22, 'exp_for_upgrade': 35, 'upgrade_amount': 2}
+        self.purple_blast_attributes = {"Damage": 15, "Speed": 25, "Cooldown": 4000, 'Distance_by_which_enemy_goes_back': 70, 'Multiplier_for_enemy_knockback': 0.45, 'exp_to_be_given': 34,'exp_for_upgrade': 45, 'upgrade_amount': 2}
+        self.sword_attributes = {"Damage": 6, 'Distance_by_which_enemy_goes_back':40, 'Multiplier_for_enemy_knockback': 0.20, 'exp_to_be_given': 15, 'exp_for_upgrade': 50, 'upgrade_amount': 2}
         
         self.is_player_blast_attacking = False
         self.is_blue_blast_selected = False #--- > Will Later help us to see which blast attack the player selects, and then playing its respective animation and sound effect.
@@ -202,11 +206,11 @@ class Player(pygame.sprite.Sprite):
                         self.is_sprinting = True
                 
                 else:
-                    self.speed = self.sprint_speed / 2
+                    self.speed = self.base_speed
                     self.animation_speed = 0.15
                     self.is_sprinting = False
             else:
-                self.speed = self.sprint_speed /2
+                self.speed = self.base_speed
                 self.animation_speed = 0.15
                 self.is_sprinting = False
                 

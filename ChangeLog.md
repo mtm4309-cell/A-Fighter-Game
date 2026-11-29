@@ -319,3 +319,13 @@
       Date: 28 / 11 / 2026:
             1) Creating an exp system for the player if any of their attacks succesfuly damaged the enemy. This is to be used in a shop between new levels where the player can upgrade their stats.
             2) Using a sound effect instead of text if the player may press on certain things that are not available --> Will be most helpful for the shop.
+      
+      Date: 29 / 11 / 2026:
+            1) Implementation of the shop which is as follows:
+                  i) Giving each relevant stat of the player a price based in EXP.
+                  ii) Drawing the shop menu, and scaling it based on the relevant dimensions of the screen.
+                  iii) Displaying all the relevant information onto the menu using Pygame.Rect, and converting the information into string. --> [With Help from Copilot]
+                  iii) Ensuring that the font size with which information is displayed is appropriate, and if its size is bigger than the relevant rectangle for each information, the font size will be readjusted.
+                  iv) Making a basic if-else loop where upgrades will happen if the player has adequate exp, and if not a sound effect is played to show that the transaction has failed.
+                  v) Ensuring that for every new level, the stats of the player is changed, and then updated.
+                  vi) 50/50 chance of the shop spawning.
