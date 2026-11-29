@@ -329,3 +329,4 @@
                   iv) Making a basic if-else loop where upgrades will happen if the player has adequate exp, and if not a sound effect is played to show that the transaction has failed.
                   v) Ensuring that for every new level, the stats of the player is changed, and then updated.
                   vi) 50/50 chance of the shop spawning.
+            2) Ensuring there are no key errors that occur in the player's self.status by considering the replacement of the sword_attack with the other actions when necessary. [A glitch that would crash the game]

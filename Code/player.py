@@ -259,13 +259,17 @@ class Player(pygame.sprite.Sprite):
                     action = '_sword_attack'
 
             if self.has_player_collected_health_orb == True:
-                if self.is_player_blast_attacking == False:
+                if '_sword_attack' in action:
+                    action = action.replace('_sword_attack','_heal')
+                elif self.is_player_blast_attacking == False:
                     action = '_heal'
                 else:
                     action = action.replace('_attack','_heal')
 
             if self.is_player_damaged == True:
-                if self.is_player_blast_attacking == False:
+                if '_sword_attack' in action:
+                    action = action.replace('_sword_attack','_hurt')
+                elif self.is_player_blast_attacking == False:
                     action = '_hurt'
                 else:
                     action = action.replace('_attack','_hurt')
