@@ -58,6 +58,9 @@ success = pygame.mixer.Sound("Sound Effects/success.mp3")
 pygame.display.set_icon(game_icon) #Removes the ugly snake on the window (finally)
 
 running = True # Checks if the actual game is running
+# Setting up player username
+username = ""
+MAX_USERNAME_LENGTH = 16
 
 
 def loading_screen():
@@ -110,6 +113,63 @@ def loading_screen():
         clock.tick(60)
 
     return True # If all assets are loaded, the game will start and the loading screen will disappear.
+
+def username_screen(screen_width, screen_height, current_username):
+    pygame.display.set_caption("Choose Username")
+    player_name = current_username
+    username_input_rect = pygame.Rect(0,0, min(500, max(1, screen_width - 40)),56,) # Setting up the rectangle based upon the dimensions of the screen
+    username_input_rect.center = (screen_width // 2, round(screen_height * 0.52)) # Will aid in displaying the username rectangle [Values used via trial and error]
+    
+    background = pygame.transform.scale(background_after_fullscreen,(screen_width, screen_height)) # For which username is selected at
+    pygame.key.start_text_input()
+    
+    while True:
+        for event in pygame.event.get():
+            if event.type == pygame.QUIT:
+                global running
+                running = False
+                pygame.key.stop_text_input()
+                return None
+
+            # All the relevant possibilites as to what can happen
+
+            if event.type == pygame.TEXTINPUT:
+                if len(player_name) + len(event.text) <= MAX_USERNAME_LENGTH and event.text.isprintable():
+                    player_name += event.text # The name of the player changes if the name isn't too long and no special symbols are used.
+            
+            elif event.type == pygame.KEYDOWN:
+                if event.key == pygame.K_BACKSPACE: # To remove a letter of a name
+                    player_name = player_name[:-1]
+               
+                elif event.key in (pygame.K_RETURN, pygame.K_KP_ENTER): # Once the name is selected (or no change at all), we go into the game
+                    pygame.key.stop_text_input()
+                    return player_name.strip() or "Player"  # We remove any spaces or any trailing characters if necessary
+                
+                elif event.key == pygame.K_ESCAPE: # Likewise here
+                    pygame.key.stop_text_input()
+                    return current_username.strip() or "Player"
+
+        # What is to be displayed onto the screen.
+
+        WIN.blit(background, (0, 0)) 
+        
+        title = third_font.render("CHOOSE YOUR USERNAME", True, "white") 
+        WIN.blit(title, title.get_rect(center=(screen_width // 2, screen_height * 0.38)))
+        
+        instructions = first_font.render("Type your name, then press ENTER", True, "white")
+        WIN.blit(instructions,instructions.get_rect(center=(screen_width // 2, screen_height * 0.45)),)
+        
+        pygame.draw.rect(WIN, "gray10", username_input_rect, border_radius=6)
+        pygame.draw.rect(WIN, "white", username_input_rect, 2, border_radius=6)
+        
+        visible_name = player_name or "Type your name..."
+        name_color = "white" if player_name else "gray75"
+        name_text = first_font.render(visible_name, True, name_color)
+        WIN.blit(name_text, name_text.get_rect(center=username_input_rect.center))
+        
+        pygame.display.flip()
+        clock.tick(60)
+
 
 def end_game(screen_width, screen_height): 
     game_over.play() # Plays the sound effect
@@ -305,13 +365,14 @@ def shop(player):
         pygame.display.flip()
         clock.tick(60)
 
-def play(play_width,play_height): # This subroutine is where the actual game will occur
+def play(play_width,play_height,player_name): # This subroutine is where the actual game will occur
+    pygame.key.stop_text_input()
     playing = True
     level = 1
     arena_bigger = pygame.transform.scale(arena, (WIDTH,HEIGHT))
     WIN.blit(arena_bigger, (0,0))
     pygame.display.flip()
-    me = Player(100, 5 + level - 1, 1 + level - 1,0, WIN)
+    me = Player(100, 5 + level - 1, 1 + level - 1,0, WIN, player_name)
 
     enemy_1 = Enemy(100,100,7,5,WIN)
     droppable = Droppable(WIN, me)
@@ -351,7 +412,7 @@ def play(play_width,play_height): # This subroutine is where the actual game wil
             purple_blast_attributes = me.purple_blast_attributes.copy()
             sword_attributes = me.sword_attributes.copy()
             
-            me = Player(player_health, player_speed, level, player_exp, WIN)
+            me = Player(player_health, player_speed, level, player_exp, WIN, me.username)
             
             me.health_exp = health_exp
             me.health_upgrade_amount = health_upgrade_amount
@@ -507,9 +568,14 @@ while running:
             while pygame.mouse.get_pressed()[0]:  #Ensures that the button  is only clicked once
                 pygame.event.pump()
             pygame.time.delay(25) #Makes things look smoother
-                
+
             if loading_screen():
-                play(WIDTH,HEIGHT) # The game starts
+                player_name = username_screen(WIDTH, HEIGHT, username)
+                if player_name is None:
+                    running = False
+                else:
+                    username = player_name
+                    play(WIDTH,HEIGHT,username) # The game starts
             else:
                 running = False
 
@@ -524,7 +590,6 @@ while running:
 
 
                 running = False # The game stops
-        
         WIN.blit(menu_surface, (0, 0))
 
     pygame.display.flip()

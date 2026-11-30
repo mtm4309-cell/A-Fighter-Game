@@ -2,7 +2,7 @@ import pygame , time
 from support import import_folder, load_image, load_sound
 import droppable
 class Player(pygame.sprite.Sprite):
-    def __init__(self, health, speed, level, exp,screen):
+    def __init__(self, health, speed, level, exp,screen, username="Player"):
     
     # --- START OF STATS --- #  
         self.health = health
@@ -10,6 +10,7 @@ class Player(pygame.sprite.Sprite):
         self.base_speed = speed
         self.level = level
         self.exp = exp
+        self.username = username.strip() or "Player"
     # --- END OF STATS --- #
         global health_being_updated
         self.health_being_updated = 100 # --> This variable changes based on the collisions it experiences against the enemy, it is less than 100 to see a change in health bar
@@ -51,6 +52,7 @@ class Player(pygame.sprite.Sprite):
 
         self.level_font = pygame.font.Font("UI related/FONTS/rainyhearts.ttf",54)
         self.level_font_2 = pygame.font.Font("UI related/FONTS/Retro Gaming.ttf",28)
+        self.username_font = pygame.font.Font("UI related/FONTS/rainyhearts.ttf",28)
         self.level_box_rect = None
         self.hurt_text = None
 
@@ -314,6 +316,14 @@ class Player(pygame.sprite.Sprite):
 
         self.image = pygame.transform.scale((animation[int(self.frame_index)]),(150,150))
         self.screen.blit(self.image,self.rect)
+        
+        username_text = self.username_font.render(self.username, True, "white") # Render the player's username in a white, readable font.
+        username_background = pygame.Surface((username_text.get_width() + 16, username_text.get_height() + 8),pygame.SRCALPHA,) # Create a slightly wider and taller transparent surface for the nameplate background.
+        pygame.draw.rect(username_background, (0, 0, 0, 160), username_background.get_rect(), border_radius=6) # Draw a semi-transparent, rounded rectangle behind the username.
+        username_background_rect = username_background.get_rect(midbottom=(self.rect.centerx, self.rect.top - 5)) # Position the nameplate above the player's sprite and align it to the sprite's center.
+        self.screen.blit(username_background, username_background_rect) # Draw the nameplate background onto the game screen.
+        self.screen.blit(username_text, username_text.get_rect(center=username_background_rect.center)) # Center the rendered username on its background nameplate.
+
         
         self.screen.blit(self.level_image,((self.MAX_WIDTH/2.7),(self.MAX_HEIGHT/9.9)))
         self.level_box_rect = self.level_image.get_rect(topleft = ((self.MAX_WIDTH/2.7),(self.MAX_HEIGHT/9.9)))

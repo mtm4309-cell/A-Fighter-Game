@@ -334,8 +334,13 @@
       
       Date: 30 / 11 / 2026:
             1) Changing the controls of the player attack: 
-                  i) Removing the need of the Q button
-                  ii) Blue Blast button is now assigned to K
-                  iii) Purple Blast button is now assigned to L 
-                  iv)  Sword button is now assigned to J
-                  v) Changed the relevant button drawings
+                  i) Removing the need of the Q button.
+                  ii) Blue Blast button is now assigned to K.
+                  iii) Purple Blast button is now assigned to L. 
+                  iv)  Sword button is now assigned to J.
+                  v) Changed the relevant button drawings.
+            2) Allowing the player to set a username for themself: [To be distinct from the enemy]
+                  i) Coded a subroutine to handle the username of the player.
+                  ii) Adding the relevant instructions (and rectangles where the input occurs) onto the screen. 
+                  iii) Programmed a basic loop based upon player input for adding and removing text, and even considering if the player decides not to type anything for their username
+                  iv) Displaying the username which is inside a rectangular box at its proper coordinates in the game at player.py
