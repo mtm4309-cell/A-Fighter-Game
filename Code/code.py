@@ -239,6 +239,7 @@ def shop(player):
                 continue
 
             if event.key in (pygame.K_RETURN, pygame.K_KP_ENTER):
+                click_button_sound.play()
                 return True
 
 

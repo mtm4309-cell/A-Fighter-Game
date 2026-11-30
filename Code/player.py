@@ -498,15 +498,18 @@ class Player(pygame.sprite.Sprite):
         keys = pygame.key.get_pressed()
 
 
-        if keys[pygame.K_e]: # To select Blue Blast
+        blue_blast_key_down = keys[pygame.K_k]
+        purple_blast_key_down = keys[pygame.K_l]
+
+        if blue_blast_key_down:
             self.is_blue_blast_selected = True
             self.is_purple_blast_selected = False
-        if keys[pygame.K_f]: # To select Purple Blast
+        if purple_blast_key_down:
             self.is_purple_blast_selected = True
             self.is_blue_blast_selected = False
 
-        # --> Using boolean variables as a condition is much easier than relying on nested if statements.
-        blast_key_down = keys[pygame.K_q]
+        # --> E and F both select and fire their respective blast attacks.
+        blast_key_down = blue_blast_key_down or purple_blast_key_down
         blast_key_pressed = blast_key_down and not self.blast_key_was_down
         self.blast_key_was_down = blast_key_down
 
@@ -632,7 +635,7 @@ class Player(pygame.sprite.Sprite):
         self.exp_to_be_gained = self.sword_attributes["exp_to_be_given"]
         keys = pygame.key.get_pressed()
 
-        sword_key_down = keys[pygame.K_z]
+        sword_key_down = keys[pygame.K_j]
         sword_key_pressed = sword_key_down and not self.sword_key_was_down
         self.sword_key_was_down = sword_key_down
 

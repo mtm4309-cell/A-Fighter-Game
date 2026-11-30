@@ -331,3 +331,11 @@
                   vi) 50/50 chance of the shop spawning.
             2) Ensuring there are no key errors that occur in the player's self.status by considering the replacement of the sword_attack with the other actions when necessary. [A glitch that would crash the game]
             3) Generating loading screen messages and keeping their centres alligned for a better look
+      
+      Date: 30 / 11 / 2026:
+            1) Changing the controls of the player attack: 
+                  i) Removing the need of the Q button
+                  ii) Blue Blast button is now assigned to K
+                  iii) Purple Blast button is now assigned to L 
+                  iv)  Sword button is now assigned to J
+                  v) Changed the relevant button drawings
