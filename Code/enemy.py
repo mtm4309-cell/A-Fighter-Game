@@ -145,7 +145,7 @@ class Enemy():
                 if pygame.time.get_ticks() - self.last_scythe_attack_time >= self.scythe_attack_cooldown:
                     self.last_scythe_attack_time = pygame.time.get_ticks()
 
-                    if random.choice((True, False)) == True: # 50/50 chance of either enemy walking, or using scythe attack. 
+                    if random.choice((True, False)) == True: # 50/50 chance of either enemy walking, or using scythe attack.
                         self.is_scythe_attacking = True
                         self.scythe_was_thrown = False
                         self.scythe_target_at_launch = pygame.math.Vector2(player.hitbox.center)
@@ -406,7 +406,7 @@ class Enemy():
             self.pos.x = 0
         elif self.pos.x > self.MAX_WIDTH - self.rect.width:
             self.pos.x = self.MAX_WIDTH - self.rect.width   
-          
+
     def update(self):
         self.enemy_stay_within_screen_boundaries()
         self.screen.blit(self.image, (self.rect.x, self.rect.y))
@@ -423,7 +423,6 @@ class Enemy():
             self.screen.blit(self.damage_text, (self.rect.x, (self.rect.y - 30))) # -30 for the text to be up at first, and then the offset makes it go further up.
             if self.alpha == 0:
                 self.hurt_text = None
-
 
     def enemy_update(self,player):
         self.get_status(player)

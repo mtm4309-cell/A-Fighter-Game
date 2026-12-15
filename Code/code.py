@@ -26,9 +26,11 @@ clock = pygame.time.Clock() #Helps to set FPS for the game
 
 # -------------- GETTING ASSETS --------------------------- #
 
-first_font = pygame.font.Font("UI related/FONTS/rainyhearts.ttf",24)
-second_font = pygame.font.Font("UI related/FONTS/dogica.otf",40)
+first_font = pygame.font.Font("UI related/FONTS/PixelOperatorHB.ttf",24)
+second_font = pygame.font.Font("UI related/FONTS/Minecraft.ttf",20)
 third_font = pygame.font.Font("UI related/FONTS/Retro Gaming.ttf",24)
+fourth_font = pygame.font.Font("UI related/FONTS/rainyhearts.ttf",24)
+changing_screen_font = pygame.font.Font("UI related/FONTS/PixelOperatorHB.ttf",60)
 
 game_icon = pygame.image.load("UI related/ICON/myicon.ico")
 
@@ -96,7 +98,7 @@ def loading_screen():
         WIN.blit(loading_message_display, loading_message_rect) #Actual display of the message
         
         loading_percentage = round(progress * 100, 1)
-        loading_percentage_message = first_font.render(F"Loading : {loading_percentage}%", True, "white")
+        loading_percentage_message = fourth_font.render(F"Loading : {loading_percentage}%", True, "white")
         WIN.blit(loading_percentage_message, ((WIDTH*0.47),(HEIGHT * 0.55))) #Outputting the percentage of how much loading is completed
 
     draw_loading_screen(0) # --> Initially draws the loading screen with 0% progress
@@ -120,7 +122,8 @@ def username_screen(screen_width, screen_height, current_username):
     username_input_rect = pygame.Rect(0,0, min(500, max(1, screen_width - 40)),56,) # Setting up the rectangle based upon the dimensions of the screen
     username_input_rect.center = (screen_width // 2, round(screen_height * 0.52)) # Will aid in displaying the username rectangle [Values used via trial and error]
     
-    background = pygame.transform.scale(background_after_fullscreen,(screen_width, screen_height)) # For which username is selected at
+    background = pygame.display.set_mode((screen_width, screen_height))
+    background.fill("black") # For which username is selected at
     pygame.key.start_text_input()
     
     while True:
@@ -156,7 +159,7 @@ def username_screen(screen_width, screen_height, current_username):
         title = third_font.render("CHOOSE YOUR USERNAME", True, "white") 
         WIN.blit(title, title.get_rect(center=(screen_width // 2, screen_height * 0.38)))
         
-        instructions = first_font.render("Type your name, then press ENTER", True, "white")
+        instructions = second_font.render("Type your name, then press ENTER", True, "white")
         WIN.blit(instructions,instructions.get_rect(center=(screen_width // 2, screen_height * 0.45)),)
         
         pygame.draw.rect(WIN, "gray10", username_input_rect, border_radius=6)
@@ -170,7 +173,6 @@ def username_screen(screen_width, screen_height, current_username):
         pygame.display.flip()
         clock.tick(60)
 
-
 def end_game(screen_width, screen_height): 
     game_over.play() # Plays the sound effect
     pygame.display.set_caption("Game Over")
@@ -180,7 +182,7 @@ def end_game(screen_width, screen_height):
     overlay.fill((0, 0, 0, 180))
     # Give the screen a dark overlay.
     
-    game_over_title = second_font.render("GAME OVER", False, "white")
+    game_over_title = changing_screen_font.render("GAME OVER", False, "white")
     title_rect = game_over_title.get_rect(center=(screen_width / 2, screen_height * 0.4))
     # Displaying the Game Over Text
     
@@ -206,7 +208,6 @@ def end_game(screen_width, screen_height):
 
     return True
 
-
 def load_into_new_level(screen_width, screen_height):
     new_level.play()
     pygame.display.set_caption("New Level")
@@ -216,7 +217,7 @@ def load_into_new_level(screen_width, screen_height):
     overlay.fill((0, 0, 0, 180))
     # Give the screen a dark overlay.
     
-    game_over_title = second_font.render("NEW LEVEL", False, "white")
+    game_over_title = changing_screen_font.render("NEW LEVEL", False, "white")
     title_rect = game_over_title.get_rect(center=(screen_width / 2, screen_height * 0.4))
     # Displaying the Game Over Text
 
@@ -374,7 +375,7 @@ def play(play_width,play_height,player_name): # This subroutine is where the act
     pygame.display.flip()
     me = Player(100, 5 + level - 1, 1 + level - 1,0, WIN, player_name)
 
-    enemy_1 = Enemy(100,100,7,5,WIN)
+    enemy_1 = Enemy(100,100,7,level,WIN)
     droppable = Droppable(WIN, me)
     pygame.display.set_caption("Zain's Game")
 
@@ -534,7 +535,7 @@ while running:
                 
             WIN.fill("antiquewhite4")
 
-            message = first_font.render("Fullscreen is needed to play this game ", False, "white")
+            message = fourth_font.render("Fullscreen is needed to play this game ", False, "white")
             WIN.blit(message, (220,330))
 
     else: #When the user goes into fullscreen
@@ -552,13 +553,8 @@ while running:
         menu_width, menu_height = menu_surface.get_size()
         menu_surface.blit(pygame.transform.scale(background_after_fullscreen,(menu_width,menu_height)), (0, 0))
 
-        greetings = second_font.render("A Fighter Game", False, "white")
-            #pygame.draw.rect(WIN,"gray68", (WIDTH*0.35,HEIGHT*0.075, 445,HEIGHT*0.1))
-
-        menu_surface.blit(greetings,(menu_width*0.325,menu_height*0.15))
-
-        start_button_actual = button.Button((menu_width*0.375),(menu_height * 0.2), start_button_img,1, 0,-230)
-        exit_button_actual = button.Button((menu_width*0.375),(menu_height * 0.5), exit_button_img,1,0,-230)
+        start_button_actual = button.Button((menu_width*0.375),(menu_height * 0.3), start_button_img,1, 0,-230)
+        exit_button_actual = button.Button((menu_width*0.375),(menu_height * 0.55), exit_button_img,1,0,-230)
 
         if start_button_actual.draw(menu_surface): #When the user clicks on the start button
             after_fullscreen_sound = False #Stops audio being played

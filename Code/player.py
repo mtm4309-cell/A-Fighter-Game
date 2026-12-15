@@ -52,7 +52,7 @@ class Player(pygame.sprite.Sprite):
 
         self.level_font = pygame.font.Font("UI related/FONTS/rainyhearts.ttf",54)
         self.level_font_2 = pygame.font.Font("UI related/FONTS/Retro Gaming.ttf",28)
-        self.username_font = pygame.font.Font("UI related/FONTS/rainyhearts.ttf",28)
+        self.username_font = pygame.font.Font("UI related/FONTS/PixelOperatorHB.ttf",28)
         self.level_box_rect = None
         self.hurt_text = None
 

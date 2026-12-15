@@ -344,3 +344,7 @@
                   ii) Adding the relevant instructions (and rectangles where the input occurs) onto the screen. 
                   iii) Programmed a basic loop based upon player input for adding and removing text, and even considering if the player decides not to type anything for their username
                   iv) Displaying the username which is inside a rectangular box at its proper coordinates in the game at player.py
+
+      Date: 15 / 12 / 2026:
+            1) Changed some of the fonts, and their respective sizes and their applications to improve the UI of the game, making everything more proper.
+            2) Removed unnecessary files
