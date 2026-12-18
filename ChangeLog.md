@@ -350,4 +350,5 @@
             2) Removed unnecessary files
 
       Date: 18 / 12 / 2026:
-            1) Completed animation of the special sword attack of the player, implementation is yet to be done.
+            1) Completed animation of the special sword attack of the player, with some refinments to make the animation more smoother, implementation is yet to be done.
+            2) Designed a button that the player has to press for the special attack to occur
