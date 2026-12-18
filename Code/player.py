@@ -161,6 +161,7 @@ class Player(pygame.sprite.Sprite):
                            'east_death': [], 'west_death': [],
                            'east_attack':[], 'west_attack':[],
                            'east_sword_attack':[], 'west_sword_attack':[],
+                           'east_special_sword':[], 'west_special_sword':[],
                            'east_heal': [], 'west_heal': [],
                            'east_hurt': [], 'west_hurt': []}
 

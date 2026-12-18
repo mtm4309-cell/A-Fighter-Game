@@ -348,3 +348,6 @@
       Date: 15 / 12 / 2026:
             1) Changed some of the fonts, and their respective sizes and their applications to improve the UI of the game, making everything more proper.
             2) Removed unnecessary files
+
+      Date: 18 / 12 / 2026:
+            1) Completed animation of the special sword attack of the player, implementation is yet to be done.
